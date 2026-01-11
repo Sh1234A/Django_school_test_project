@@ -1,0 +1,90 @@
+<div class="sidebar">
+    <div class="logo">
+        <i class="fas fa-graduation-cap"></i>
+        <h1>School Admin</h1>
+    </div>
+
+    <div class="menu-title">Overview</div>
+    <ul class="nav-links">
+        <li>
+            <a href="{% url 'dashboard:dashboard_home' %}" {% if request.resolver_match.url_name == 'dashboard_home' %}class="active"{% endif %}>
+                <i class="fas fa-chart-line"></i> Dashboard
+            </a>
+        </li>
+    </ul>
+
+    <div class="menu-title">School Management</div>
+    <ul class="nav-links">
+        <li>
+            <a href="{% url 'dashboard:dashboard_student_list' %}" {% if 'student' in request.resolver_match.url_name %}class="active"{% endif %}>
+                <i class="fas fa-user-graduate"></i> Students
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:dashboard_teacher_list' %}" {% if 'teacher' in request.resolver_match.url_name %}class="active"{% endif %}>
+                <i class="fas fa-chalkboard-teacher"></i> Teachers
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:dashboard_course_list' %}" {% if 'course' in request.resolver_match.url_name %}class="active"{% endif %}>
+                <i class="fas fa-book"></i> Courses
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:dashboard_department_list' %}" {% if 'department' in request.resolver_match.url_name %}class="active"{% endif %}>
+                <i class="fas fa-building"></i> Departments
+            </a>
+        </li>
+    </ul>
+
+    <div class="menu-title">Content</div>
+    <ul class="nav-links">
+        <li>
+            <a href="{% url 'dashboard:dashboard_announcement_list' %}" {% if 'announcement' in request.resolver_match.url_name %}class="active"{% endif %}>
+                <i class="fas fa-bullhorn"></i> Announcements
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:dashboard_event_list' %}" {% if 'event' in request.resolver_match.url_name %}class="active"{% endif %}>
+                <i class="fas fa-calendar-alt"></i> Events
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:dashboard_testimonial_list' %}" {% if 'testimonial' in request.resolver_match.url_name %}class="active"{% endif %}>
+                <i class="fas fa-quote-left"></i> Testimonials
+            </a>
+        </li>
+    </ul>
+
+    <div class="menu-title">Communications</div>
+    <ul class="nav-links">
+        <li>
+            <a href="{% url 'dashboard:dashboard_contactmessage_list' %}" {% if 'contactmessage' in request.resolver_match.url_name %}class="active"{% endif %}>
+                <i class="fas fa-envelope"></i> Messages
+            </a>
+        </li>
+    </ul>
+
+    <div class="menu-title">Settings</div>
+    <ul class="nav-links">
+        <li>
+            <a href="{% url 'dashboard:dashboard_herosection_list' %}" {% if 'herosection' in request.resolver_match.url_name %}class="active"{% endif %}>
+                <i class="fas fa-image"></i> Hero Sections
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:dashboard_schoolinfo_list' %}" {% if 'schoolinfo' in request.resolver_match.url_name %}class="active"{% endif %}>
+                <i class="fas fa-cog"></i> School Info
+            </a>
+        </li>
+    </ul>
+
+    <div class="menu-title">System</div>
+    <ul class="nav-links">
+        <li>
+            <a href="{% url 'dashboard:dashboard_logout' %}">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </li>
+    </ul>
+</div>

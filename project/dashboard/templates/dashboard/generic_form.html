@@ -1,0 +1,221 @@
+{% extends 'dashboard/base.html' %}
+{% load dashboard_tags %}
+
+{% block title %}{{ action }} {{ model_name }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>{{ action }} {{ model_name }}</h1>
+        <p>{{ form_description|default:"Fill in the details below" }}</p>
+    </div>
+    <a href="{% url list_url_name %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to {{ model_name_plural }}
+    </a>
+</div>
+
+<!-- Form Card -->
+<div class="form-card">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Form-level errors -->
+        {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom: 25px;">
+            <i class="fas fa-exclamation-circle"></i>
+            <div>
+                <strong>Please correct the following errors:</strong>
+                {% for error in form.non_field_errors %}
+                <p style="margin-top: 5px;">{{ error }}</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Section Header -->
+        <div style="display: flex; align-items: center; padding: 15px 20px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1)); border-radius: var(--border-radius); margin-bottom: 25px; border-left: 4px solid var(--cool-blue);">
+            <i class="fas fa-info-circle" style="color: var(--cool-cyan); margin-right: 12px; font-size: 18px;"></i>
+            <span style="font-weight: 600;">{{ model_name }} Information</span>
+        </div>
+        
+        <!-- Form Fields -->
+        <div class="form-row">
+            {% for field in form %}
+                {% if field.field.widget.input_type != 'checkbox' %}
+                <div class="form-group {% if field.name == 'content' or field.name == 'description' or field.name == 'bio' or field.name == 'message' or field.name == 'about' or field.name == 'address' %}full-width{% endif %}" {% if field.name == 'content' or field.name == 'description' or field.name == 'bio' or field.name == 'message' or field.name == 'about' or field.name == 'address' %}style="grid-column: 1 / -1;"{% endif %}>
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}<span style="color: var(--danger);">*</span>{% endif %}
+                    </label>
+                    
+                    {% if field.field.widget.input_type == 'file' %}
+                        <div class="file-input-wrapper">
+                            <label class="file-input-label" for="{{ field.id_for_label }}">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Choose file or drag here</span>
+                            </label>
+                            {{ field }}
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 11px; margin-top: 8px;">PNG, JPG, GIF up to 10MB</p>
+                        {% if instance %}
+                            {% with field_value=instance|get_attr:field.name %}
+                                {% if field_value %}
+                                <div class="current-file">
+                                    <img src="{{ field_value.url }}" alt="Current">
+                                    <div>
+                                        <span style="font-size: 12px; color: var(--text-secondary);">Current file:</span>
+                                        <a href="{{ field_value.url }}" target="_blank">{{ field_value.name|truncatechars:30 }}</a>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endwith %}
+                        {% endif %}
+                    {% elif field.name == 'content' or field.name == 'description' or field.name == 'bio' or field.name == 'message' or field.name == 'about' or field.name == 'address' %}
+                        <textarea name="{{ field.name }}" id="{{ field.id_for_label }}" rows="4" {% if field.field.required %}required{% endif %} placeholder="Enter {{ field.label|lower }}">{{ field.value|default:'' }}</textarea>
+                    {% else %}
+                        <!-- Check if this is a SplitDateTimeWidget -->
+                        {% if 'SplitDateTimeWidget' in field.field.widget|stringformat:'s' or 'CustomSplitDateTimeWidget' in field.field.widget|stringformat:'s' %}
+                        <div class="datetime-split-wrapper">
+                            {{ field }}
+                        </div>
+                        {% else %}
+                        {{ field }}
+                        {% endif %}
+                    {% endif %}
+                    
+                    {% if field.help_text %}
+                    <p style="color: var(--text-secondary); font-size: 11px; margin-top: 5px;">{{ field.help_text }}</p>
+                    {% endif %}
+                    
+                    {% if field.errors %}
+                    <div style="color: var(--danger); font-size: 12px; margin-top: 5px;">
+                        {% for error in field.errors %}{{ error }}{% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+        
+        <!-- Checkbox fields -->
+        {% for field in form %}
+            {% if field.field.widget.input_type == 'checkbox' %}
+            <div class="form-group" style="margin-top: 10px;">
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" name="{{ field.name }}" id="{{ field.id_for_label }}" {% if field.value %}checked{% endif %}>
+                    <label for="{{ field.id_for_label }}" style="margin-bottom: 0; cursor: pointer;">{{ field.label }}</label>
+                </div>
+                {% if field.help_text %}
+                <p style="color: var(--text-secondary); font-size: 11px; margin-top: 5px; margin-left: 28px;">{{ field.help_text }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        {% endfor %}
+        
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <a href="{% url list_url_name %}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> {% if action == 'Edit' %}Update{% else %}Create{% endif %} {{ model_name }}
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="url"],
+    .form-group input[type="number"],
+    .form-group input[type="date"],
+    .form-group input[type="datetime-local"],
+    .form-group input[type="tel"],
+    .form-group input[type="time"],
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        background-color: var(--dark-primary);
+        border: 1px solid var(--dark-accent);
+        border-radius: var(--border-radius);
+        color: var(--text-primary);
+        font-size: 14px;
+        transition: var(--transition);
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--cool-cyan);
+        box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
+    }
+    
+    .form-group select {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 16px;
+        padding-right: 40px;
+    }
+    
+    .form-group select option {
+        background-color: var(--dark-secondary);
+        color: var(--text-primary);
+        padding: 10px;
+    }
+    
+    .form-group select[multiple] {
+        height: auto;
+        min-height: 120px;
+        background-image: none;
+        padding-right: 15px;
+    }
+    
+    .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+    
+    .file-input-wrapper {
+        position: relative;
+    }
+    
+    .file-input-wrapper input[type="file"] {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+    
+    /* Split DateTime Widget Styles */
+    .datetime-split-wrapper {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .datetime-split-wrapper input[type="date"],
+    .datetime-split-wrapper input[type="time"] {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    /* Color scheme fix for date/time inputs */
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+        filter: invert(1);
+        cursor: pointer;
+    }
+</style>
+{% endblock %}

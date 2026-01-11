@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Teachers - Excellence Academy{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="gradient-bg pt-32 pb-20">
+    <div class="container mx-auto px-6 text-center text-white">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">Our Teachers</h1>
+        <p class="text-xl text-white/90 max-w-2xl mx-auto">
+            Meet our dedicated faculty members who are committed to your success.
+        </p>
+    </div>
+</section>
+
+<!-- Filters -->
+<section class="bg-white py-8 border-b sticky top-16 z-40">
+    <div class="container mx-auto px-6">
+        <form method="get" class="flex flex-wrap gap-4 items-center justify-center">
+            <select name="department" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="gradient-bg text-white px-6 py-2 rounded-lg font-semibold hover:shadow-lg transition-all duration-300">
+                <i class="fas fa-filter mr-2"></i>Filter
+            </button>
+            <a href="{% url 'school:teachers' %}" class="text-gray-600 hover:text-primary-600 font-medium">
+                <i class="fas fa-times mr-1"></i>Clear
+            </a>
+        </form>
+    </div>
+</section>
+
+<!-- Teachers Grid -->
+<section class="section-padding bg-gray-50">
+    <div class="container mx-auto px-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {% for teacher in teachers %}
+            <div class="bg-white rounded-2xl overflow-hidden card-hover shadow-sm">
+                <div class="h-48 gradient-bg flex items-center justify-center">
+                    {% if teacher.photo %}
+                    <img src="{{ teacher.photo.url }}" alt="{{ teacher.full_name }}" class="w-full h-full object-cover">
+                    {% else %}
+                    <div class="text-white text-6xl font-bold">
+                        {{ teacher.first_name.0 }}{{ teacher.last_name.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="p-6 text-center">
+                    <h3 class="text-xl font-bold mb-1">{{ teacher.full_name }}</h3>
+                    <p class="text-primary-600 text-sm mb-2">{{ teacher.qualification }}</p>
+                    {% if teacher.department %}
+                    <p class="text-gray-500 text-sm mb-4">{{ teacher.department.name }}</p>
+                    {% endif %}
+                    <div class="flex justify-center gap-3">
+                        <a href="mailto:{{ teacher.email }}" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-primary-100 hover:text-primary-600 transition-colors">
+                            <i class="fas fa-envelope"></i>
+                        </a>
+                        <a href="{% url 'school:teacher_detail' teacher.pk %}" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-primary-100 hover:text-primary-600 transition-colors">
+                            <i class="fas fa-user"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full text-center py-12">
+                <div class="w-24 h-24 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-chalkboard-teacher text-white text-4xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">No Teachers Found</h3>
+                <p class="text-gray-600 mb-6">No teachers match your current filters.</p>
+                <a href="{% url 'school:teachers' %}" class="gradient-bg text-white px-6 py-3 rounded-full font-semibold inline-flex items-center">
+                    View All Teachers
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

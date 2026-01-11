@@ -1,0 +1,97 @@
+<footer class="bg-gray-900 text-white">
+    <!-- Main Footer -->
+    <div class="container mx-auto px-6 py-16">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+            <!-- About Section -->
+            <div>
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-graduation-cap text-white text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold">Excellence Academy</span>
+                </div>
+                <p class="text-gray-400 mb-6">
+                    Nurturing excellence and building futures through quality education and holistic development.
+                </p>
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary-600 transition-colors">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary-600 transition-colors">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary-600 transition-colors">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary-600 transition-colors">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Quick Links -->
+            <div>
+                <h3 class="text-lg font-semibold mb-6">Quick Links</h3>
+                <ul class="space-y-3">
+                    <li><a href="{% url 'school:home' %}" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-chevron-right text-xs mr-2 text-primary-500"></i>Home</a></li>
+                    <li><a href="{% url 'school:about' %}" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-chevron-right text-xs mr-2 text-primary-500"></i>About Us</a></li>
+                    <li><a href="{% url 'school:courses' %}" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-chevron-right text-xs mr-2 text-primary-500"></i>Courses</a></li>
+                    <li><a href="{% url 'school:teachers' %}" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-chevron-right text-xs mr-2 text-primary-500"></i>Teachers</a></li>
+                    <li><a href="{% url 'school:events' %}" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-chevron-right text-xs mr-2 text-primary-500"></i>Events</a></li>
+                    <li><a href="{% url 'school:contact' %}" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-chevron-right text-xs mr-2 text-primary-500"></i>Contact</a></li>
+                </ul>
+            </div>
+            
+            <!-- Programs -->
+            <div>
+                <h3 class="text-lg font-semibold mb-6">Programs</h3>
+                <ul class="space-y-3">
+                    <li><a href="{% url 'school:courses' %}" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-chevron-right text-xs mr-2 text-primary-500"></i>Science & Technology</a></li>
+                    <li><a href="{% url 'school:courses' %}" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-chevron-right text-xs mr-2 text-primary-500"></i>Arts & Humanities</a></li>
+                    <li><a href="{% url 'school:courses' %}" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-chevron-right text-xs mr-2 text-primary-500"></i>Business Studies</a></li>
+                    <li><a href="{% url 'school:courses' %}" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-chevron-right text-xs mr-2 text-primary-500"></i>Sports & Athletics</a></li>
+                    <li><a href="{% url 'school:courses' %}" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-chevron-right text-xs mr-2 text-primary-500"></i>Music & Arts</a></li>
+                </ul>
+            </div>
+            
+            <!-- Contact Info -->
+            <div>
+                <h3 class="text-lg font-semibold mb-6">Contact Us</h3>
+                <ul class="space-y-4">
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-map-marker-alt text-primary-500 mt-1"></i>
+                        <span class="text-gray-400">123 Education Street, Academic City, AC 12345</span>
+                    </li>
+                    <li class="flex items-center space-x-3">
+                        <i class="fas fa-phone text-primary-500"></i>
+                        <span class="text-gray-400">+1 (555) 123-4567</span>
+                    </li>
+                    <li class="flex items-center space-x-3">
+                        <i class="fas fa-envelope text-primary-500"></i>
+                        <span class="text-gray-400">info@excellenceacademy.edu</span>
+                    </li>
+                    <li class="flex items-center space-x-3">
+                        <i class="fas fa-clock text-primary-500"></i>
+                        <span class="text-gray-400">Mon - Fri: 8:00 AM - 5:00 PM</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Footer -->
+    <div class="border-t border-gray-800">
+        <div class="container mx-auto px-6 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm">
+                    &copy; 2024 Excellence Academy. All rights reserved.
+                </p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">Privacy Policy</a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">Terms of Service</a>
+                    <a href="/api/docs/" class="text-gray-400 hover:text-white text-sm transition-colors">API Documentation</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>

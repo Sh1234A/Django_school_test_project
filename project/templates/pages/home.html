@@ -1,0 +1,519 @@
+{% extends 'base.html' %}
+
+{% block title %}Excellence Academy - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="gradient-bg min-h-screen flex items-center pt-20">
+    <div class="container mx-auto px-6">
+        <div class="flex flex-col lg:flex-row items-center">
+            <div class="lg:w-1/2 text-white mb-12 lg:mb-0">
+                <span class="inline-block px-4 py-2 bg-white/20 rounded-full text-sm font-medium mb-6">
+                    <i class="fas fa-star mr-2"></i>Top Rated School in the Region
+                </span>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+                    {% if hero_section %}{{ hero_section.title }}{% else %}Empowering Minds, Shaping Futures{% endif %}
+                </h1>
+                <p class="text-xl text-white/90 mb-8 leading-relaxed">
+                    {% if hero_section %}{{ hero_section.subtitle }}{% else %}Excellence Academy provides world-class education with a focus on innovation, creativity, and character development.{% endif %}
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="{% url 'school:contact' %}" class="bg-white text-primary-700 px-8 py-4 rounded-full font-semibold text-center hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl">
+                        <i class="fas fa-paper-plane mr-2"></i>{% if hero_section %}{{ hero_section.primary_button_text }}{% else %}Apply Now{% endif %}
+                    </a>
+                    <a href="{% url 'school:about' %}" class="border-2 border-white text-white px-8 py-4 rounded-full font-semibold text-center hover:bg-white hover:text-primary-700 transition-all duration-300">
+                        <i class="fas fa-info-circle mr-2"></i>{% if hero_section %}{{ hero_section.secondary_button_text }}{% else %}Learn More{% endif %}
+                    </a>
+                </div>
+            </div>
+            <div class="lg:w-1/2 lg:pl-12">
+                <div class="relative">
+                    {% if hero_section and hero_section.hero_image %}
+                    <img src="{{ hero_section.hero_image.url }}" alt="School" class="rounded-2xl shadow-2xl animate-float">
+                    {% else %}
+                    <div class="bg-white/10 rounded-2xl p-8 backdrop-blur-sm">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-white/20 rounded-xl p-6 text-center">
+                                <i class="fas fa-users text-4xl mb-3"></i>
+                                <div class="text-3xl font-bold">{{ stats.total_students|default:"500+" }}</div>
+                                <div class="text-sm opacity-80">Students</div>
+                            </div>
+                            <div class="bg-white/20 rounded-xl p-6 text-center">
+                                <i class="fas fa-chalkboard-teacher text-4xl mb-3"></i>
+                                <div class="text-3xl font-bold">{{ stats.total_teachers|default:"50+" }}</div>
+                                <div class="text-sm opacity-80">Teachers</div>
+                            </div>
+                            <div class="bg-white/20 rounded-xl p-6 text-center">
+                                <i class="fas fa-book-open text-4xl mb-3"></i>
+                                <div class="text-3xl font-bold">{{ stats.total_courses|default:"30+" }}</div>
+                                <div class="text-sm opacity-80">Courses</div>
+                            </div>
+                            <div class="bg-white/20 rounded-xl p-6 text-center">
+                                <i class="fas fa-trophy text-4xl mb-3"></i>
+                                <div class="text-3xl font-bold">98%</div>
+                                <div class="text-sm opacity-80">Success Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Departments Section -->
+<section class="section-padding bg-white">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+            <span class="inline-block px-4 py-2 bg-primary-100 text-primary-700 rounded-full text-sm font-medium mb-4">
+                Our Departments
+            </span>
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">Academic Excellence Across Disciplines</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Explore our diverse range of departments, each committed to providing exceptional education and fostering innovation.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for dept in departments %}
+            <div class="bg-gray-50 rounded-2xl p-8 card-hover border border-gray-100">
+                <div class="w-16 h-16 gradient-bg rounded-xl flex items-center justify-center mb-6">
+                    <i class="fas {{ dept.icon }} text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">{{ dept.name }}</h3>
+                <p class="text-gray-600 mb-4">{{ dept.description|truncatewords:20 }}</p>
+                <a href="{% url 'school:courses' %}?department={{ dept.id }}" class="text-primary-600 font-semibold hover:text-primary-700 inline-flex items-center">
+                    View Courses <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+            {% empty %}
+            <!-- Default departments if none exist -->
+            <div class="bg-gray-50 rounded-2xl p-8 card-hover border border-gray-100">
+                <div class="w-16 h-16 gradient-bg rounded-xl flex items-center justify-center mb-6">
+                    <i class="fas fa-flask text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">Science & Technology</h3>
+                <p class="text-gray-600 mb-4">Cutting-edge programs in physics, chemistry, biology, and computer science.</p>
+                <a href="{% url 'school:courses' %}" class="text-primary-600 font-semibold hover:text-primary-700 inline-flex items-center">
+                    View Courses <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+            <div class="bg-gray-50 rounded-2xl p-8 card-hover border border-gray-100">
+                <div class="w-16 h-16 gradient-bg rounded-xl flex items-center justify-center mb-6">
+                    <i class="fas fa-palette text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">Arts & Humanities</h3>
+                <p class="text-gray-600 mb-4">Creative programs in literature, history, philosophy, and visual arts.</p>
+                <a href="{% url 'school:courses' %}" class="text-primary-600 font-semibold hover:text-primary-700 inline-flex items-center">
+                    View Courses <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+            <div class="bg-gray-50 rounded-2xl p-8 card-hover border border-gray-100">
+                <div class="w-16 h-16 gradient-bg rounded-xl flex items-center justify-center mb-6">
+                    <i class="fas fa-chart-line text-white text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">Business Studies</h3>
+                <p class="text-gray-600 mb-4">Comprehensive programs in economics, accounting, and management.</p>
+                <a href="{% url 'school:courses' %}" class="text-primary-600 font-semibold hover:text-primary-700 inline-flex items-center">
+                    View Courses <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Courses Section -->
+<section class="section-padding bg-gray-50">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+            <span class="inline-block px-4 py-2 bg-secondary-100 text-secondary-700 rounded-full text-sm font-medium mb-4">
+                Featured Courses
+            </span>
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">Popular Programs</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Discover our most sought-after courses designed to prepare you for success.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for course in featured_courses %}
+            <div class="bg-white rounded-2xl overflow-hidden card-hover shadow-sm">
+                <div class="h-48 gradient-bg flex items-center justify-center">
+                    {% if course.image %}
+                    <img src="{{ course.image.url }}" alt="{{ course.name }}" class="w-full h-full object-cover">
+                    {% else %}
+                    <i class="fas fa-book-reader text-white text-5xl"></i>
+                    {% endif %}
+                </div>
+                <div class="p-6">
+                    <span class="inline-block px-3 py-1 bg-primary-100 text-primary-700 rounded-full text-xs font-medium mb-3">
+                        {{ course.get_level_display }}
+                    </span>
+                    <h3 class="text-lg font-bold mb-2">{{ course.name }}</h3>
+                    <p class="text-gray-600 text-sm mb-4">{{ course.description|truncatewords:15 }}</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500">
+                        <span><i class="fas fa-clock mr-1"></i>{{ course.duration }}</span>
+                        <span><i class="fas fa-star mr-1 text-yellow-500"></i>{{ course.credits }} Credits</span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Default courses if none exist -->
+            <div class="bg-white rounded-2xl overflow-hidden card-hover shadow-sm">
+                <div class="h-48 gradient-bg flex items-center justify-center">
+                    <i class="fas fa-laptop-code text-white text-5xl"></i>
+                </div>
+                <div class="p-6">
+                    <span class="inline-block px-3 py-1 bg-primary-100 text-primary-700 rounded-full text-xs font-medium mb-3">Beginner</span>
+                    <h3 class="text-lg font-bold mb-2">Computer Science</h3>
+                    <p class="text-gray-600 text-sm mb-4">Learn programming, algorithms, and software development.</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500">
+                        <span><i class="fas fa-clock mr-1"></i>1 Semester</span>
+                        <span><i class="fas fa-star mr-1 text-yellow-500"></i>4 Credits</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl overflow-hidden card-hover shadow-sm">
+                <div class="h-48 bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center">
+                    <i class="fas fa-dna text-white text-5xl"></i>
+                </div>
+                <div class="p-6">
+                    <span class="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium mb-3">Intermediate</span>
+                    <h3 class="text-lg font-bold mb-2">Biology</h3>
+                    <p class="text-gray-600 text-sm mb-4">Explore life sciences, genetics, and ecosystems.</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500">
+                        <span><i class="fas fa-clock mr-1"></i>1 Semester</span>
+                        <span><i class="fas fa-star mr-1 text-yellow-500"></i>3 Credits</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl overflow-hidden card-hover shadow-sm">
+                <div class="h-48 bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center">
+                    <i class="fas fa-calculator text-white text-5xl"></i>
+                </div>
+                <div class="p-6">
+                    <span class="inline-block px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium mb-3">Advanced</span>
+                    <h3 class="text-lg font-bold mb-2">Mathematics</h3>
+                    <p class="text-gray-600 text-sm mb-4">Master calculus, algebra, and statistical analysis.</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500">
+                        <span><i class="fas fa-clock mr-1"></i>1 Semester</span>
+                        <span><i class="fas fa-star mr-1 text-yellow-500"></i>4 Credits</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl overflow-hidden card-hover shadow-sm">
+                <div class="h-48 bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center">
+                    <i class="fas fa-globe text-white text-5xl"></i>
+                </div>
+                <div class="p-6">
+                    <span class="inline-block px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium mb-3">Beginner</span>
+                    <h3 class="text-lg font-bold mb-2">World History</h3>
+                    <p class="text-gray-600 text-sm mb-4">Journey through civilizations and historical events.</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500">
+                        <span><i class="fas fa-clock mr-1"></i>1 Semester</span>
+                        <span><i class="fas fa-star mr-1 text-yellow-500"></i>3 Credits</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-12">
+            <a href="{% url 'school:courses' %}" class="gradient-bg text-white px-8 py-4 rounded-full font-semibold inline-flex items-center hover:shadow-lg transition-all duration-300">
+                View All Courses <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Teachers Section -->
+<section class="section-padding bg-white">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+            <span class="inline-block px-4 py-2 bg-primary-100 text-primary-700 rounded-full text-sm font-medium mb-4">
+                Our Faculty
+            </span>
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">Meet Our Expert Teachers</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Learn from experienced educators who are passionate about nurturing the next generation.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {% for teacher in teachers %}
+            <div class="text-center card-hover">
+                <div class="relative mb-6 inline-block">
+                    {% if teacher.photo %}
+                    <img src="{{ teacher.photo.url }}" alt="{{ teacher.full_name }}" class="w-32 h-32 rounded-full object-cover mx-auto border-4 border-primary-100">
+                    {% else %}
+                    <div class="w-32 h-32 rounded-full gradient-bg flex items-center justify-center mx-auto text-white text-3xl font-bold">
+                        {{ teacher.first_name.0 }}{{ teacher.last_name.0 }}
+                    </div>
+                    {% endif %}
+                </div>
+                <h3 class="text-lg font-bold mb-1">{{ teacher.full_name }}</h3>
+                <p class="text-primary-600 text-sm mb-2">{{ teacher.qualification }}</p>
+                <p class="text-gray-500 text-sm">{% if teacher.department %}{{ teacher.department.name }}{% endif %}</p>
+            </div>
+            {% empty %}
+            <!-- Default teachers if none exist -->
+            <div class="text-center card-hover">
+                <div class="w-32 h-32 rounded-full gradient-bg flex items-center justify-center mx-auto text-white text-3xl font-bold mb-6">JD</div>
+                <h3 class="text-lg font-bold mb-1">Dr. John Davis</h3>
+                <p class="text-primary-600 text-sm mb-2">Ph.D. in Physics</p>
+                <p class="text-gray-500 text-sm">Science Department</p>
+            </div>
+            <div class="text-center card-hover">
+                <div class="w-32 h-32 rounded-full bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center mx-auto text-white text-3xl font-bold mb-6">SM</div>
+                <h3 class="text-lg font-bold mb-1">Prof. Sarah Miller</h3>
+                <p class="text-primary-600 text-sm mb-2">M.A. in Literature</p>
+                <p class="text-gray-500 text-sm">Arts Department</p>
+            </div>
+            <div class="text-center card-hover">
+                <div class="w-32 h-32 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center mx-auto text-white text-3xl font-bold mb-6">RJ</div>
+                <h3 class="text-lg font-bold mb-1">Dr. Robert Johnson</h3>
+                <p class="text-primary-600 text-sm mb-2">Ph.D. in Mathematics</p>
+                <p class="text-gray-500 text-sm">Math Department</p>
+            </div>
+            <div class="text-center card-hover">
+                <div class="w-32 h-32 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center mx-auto text-white text-3xl font-bold mb-6">EW</div>
+                <h3 class="text-lg font-bold mb-1">Ms. Emily Wilson</h3>
+                <p class="text-primary-600 text-sm mb-2">MBA, Business</p>
+                <p class="text-gray-500 text-sm">Business Studies</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-12">
+            <a href="{% url 'school:teachers' %}" class="border-2 border-primary-600 text-primary-600 px-8 py-4 rounded-full font-semibold inline-flex items-center hover:bg-primary-600 hover:text-white transition-all duration-300">
+                View All Teachers <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Announcements & Events Section -->
+<section class="section-padding bg-gray-50">
+    <div class="container mx-auto px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <!-- Announcements -->
+            <div>
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <span class="inline-block px-4 py-2 bg-red-100 text-red-700 rounded-full text-sm font-medium mb-2">
+                            <i class="fas fa-bullhorn mr-1"></i> Latest News
+                        </span>
+                        <h2 class="text-2xl font-bold">Announcements</h2>
+                    </div>
+                    <a href="{% url 'school:announcements' %}" class="text-primary-600 font-semibold hover:text-primary-700">
+                        View All <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+                
+                <div class="space-y-4">
+                    {% for announcement in announcements %}
+                    <div class="bg-white rounded-xl p-6 card-hover shadow-sm">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 rounded-lg {% if announcement.priority == 'urgent' %}bg-red-100 text-red-600{% elif announcement.priority == 'high' %}bg-orange-100 text-orange-600{% else %}bg-primary-100 text-primary-600{% endif %} flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-bell text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <span class="text-xs text-gray-500">{{ announcement.publish_date|date:"M d, Y" }}</span>
+                                <h3 class="font-bold mt-1">{{ announcement.title }}</h3>
+                                <p class="text-gray-600 text-sm mt-2">{{ announcement.content|truncatewords:20 }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="bg-white rounded-xl p-6 card-hover shadow-sm">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-bell text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <span class="text-xs text-gray-500">Dec 20, 2024</span>
+                                <h3 class="font-bold mt-1">Welcome to Excellence Academy</h3>
+                                <p class="text-gray-600 text-sm mt-2">We are excited to announce the launch of our new school management system.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 card-hover shadow-sm">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-bell text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <span class="text-xs text-gray-500">Dec 18, 2024</span>
+                                <h3 class="font-bold mt-1">Registration Open for Spring 2025</h3>
+                                <p class="text-gray-600 text-sm mt-2">Course registration for the upcoming semester is now open. Apply early!</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Events -->
+            <div>
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <span class="inline-block px-4 py-2 bg-secondary-100 text-secondary-700 rounded-full text-sm font-medium mb-2">
+                            <i class="fas fa-calendar-alt mr-1"></i> Upcoming
+                        </span>
+                        <h2 class="text-2xl font-bold">Events</h2>
+                    </div>
+                    <a href="{% url 'school:events' %}" class="text-primary-600 font-semibold hover:text-primary-700">
+                        View All <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+                
+                <div class="space-y-4">
+                    {% for event in upcoming_events %}
+                    <div class="bg-white rounded-xl p-6 card-hover shadow-sm flex items-center">
+                        <div class="w-16 h-16 gradient-bg rounded-xl flex flex-col items-center justify-center text-white flex-shrink-0">
+                            <span class="text-2xl font-bold">{{ event.start_date|date:"d" }}</span>
+                            <span class="text-xs uppercase">{{ event.start_date|date:"M" }}</span>
+                        </div>
+                        <div class="ml-4">
+                            <span class="inline-block px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs font-medium mb-1">
+                                {{ event.get_event_type_display }}
+                            </span>
+                            <h3 class="font-bold">{{ event.title }}</h3>
+                            <p class="text-gray-500 text-sm"><i class="fas fa-map-marker-alt mr-1"></i>{{ event.location|default:"TBA" }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="bg-white rounded-xl p-6 card-hover shadow-sm flex items-center">
+                        <div class="w-16 h-16 gradient-bg rounded-xl flex flex-col items-center justify-center text-white flex-shrink-0">
+                            <span class="text-2xl font-bold">25</span>
+                            <span class="text-xs uppercase">Dec</span>
+                        </div>
+                        <div class="ml-4">
+                            <span class="inline-block px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs font-medium mb-1">Holiday</span>
+                            <h3 class="font-bold">Winter Break Begins</h3>
+                            <p class="text-gray-500 text-sm"><i class="fas fa-map-marker-alt mr-1"></i>Campus Wide</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 card-hover shadow-sm flex items-center">
+                        <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-teal-600 rounded-xl flex flex-col items-center justify-center text-white flex-shrink-0">
+                            <span class="text-2xl font-bold">15</span>
+                            <span class="text-xs uppercase">Jan</span>
+                        </div>
+                        <div class="ml-4">
+                            <span class="inline-block px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs font-medium mb-1">Academic</span>
+                            <h3 class="font-bold">Spring Semester Starts</h3>
+                            <p class="text-gray-500 text-sm"><i class="fas fa-map-marker-alt mr-1"></i>All Classrooms</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="section-padding bg-white">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+            <span class="inline-block px-4 py-2 bg-primary-100 text-primary-700 rounded-full text-sm font-medium mb-4">
+                Testimonials
+            </span>
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">What Our Community Says</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Hear from our students, parents, and alumni about their experience at Excellence Academy.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {% for testimonial in testimonials %}
+            <div class="bg-gray-50 rounded-2xl p-8 card-hover">
+                <div class="flex text-yellow-400 mb-4">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= testimonial.rating %}
+                        <i class="fas fa-star"></i>
+                        {% else %}
+                        <i class="far fa-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <p class="text-gray-700 italic mb-6">"{{ testimonial.content }}"</p>
+                <div class="flex items-center">
+                    {% if testimonial.photo %}
+                    <img src="{{ testimonial.photo.url }}" alt="{{ testimonial.name }}" class="w-12 h-12 rounded-full object-cover">
+                    {% else %}
+                    <div class="w-12 h-12 gradient-bg rounded-full flex items-center justify-center text-white font-bold">
+                        {{ testimonial.name.0 }}
+                    </div>
+                    {% endif %}
+                    <div class="ml-4">
+                        <h4 class="font-bold">{{ testimonial.name }}</h4>
+                        <p class="text-gray-500 text-sm">{{ testimonial.role }}</p>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="bg-gray-50 rounded-2xl p-8 card-hover">
+                <div class="flex text-yellow-400 mb-4">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                </div>
+                <p class="text-gray-700 italic mb-6">"Excellence Academy has transformed my academic journey. The teachers are incredibly supportive and the facilities are world-class."</p>
+                <div class="flex items-center">
+                    <div class="w-12 h-12 gradient-bg rounded-full flex items-center justify-center text-white font-bold">A</div>
+                    <div class="ml-4">
+                        <h4 class="font-bold">Alex Thompson</h4>
+                        <p class="text-gray-500 text-sm">Student, Grade 12</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 rounded-2xl p-8 card-hover">
+                <div class="flex text-yellow-400 mb-4">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                </div>
+                <p class="text-gray-700 italic mb-6">"As a parent, I couldn't be happier with the education my children are receiving. The school truly cares about each student's success."</p>
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-teal-600 rounded-full flex items-center justify-center text-white font-bold">M</div>
+                    <div class="ml-4">
+                        <h4 class="font-bold">Maria Garcia</h4>
+                        <p class="text-gray-500 text-sm">Parent</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 rounded-2xl p-8 card-hover">
+                <div class="flex text-yellow-400 mb-4">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                </div>
+                <p class="text-gray-700 italic mb-6">"The foundation I built at Excellence Academy prepared me well for university. I'm grateful for the dedicated faculty."</p>
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center text-white font-bold">J</div>
+                    <div class="ml-4">
+                        <h4 class="font-bold">James Wilson</h4>
+                        <p class="text-gray-500 text-sm">Alumni, Class of 2023</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="gradient-bg section-padding">
+    <div class="container mx-auto px-6 text-center">
+        <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">Ready to Start Your Journey?</h2>
+        <p class="text-white/90 text-xl mb-8 max-w-2xl mx-auto">
+            Join Excellence Academy and unlock your full potential. Applications are now open for the upcoming academic year.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{% url 'school:contact' %}" class="bg-white text-primary-700 px-8 py-4 rounded-full font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg">
+                <i class="fas fa-paper-plane mr-2"></i>Apply Now
+            </a>
+            <a href="{% url 'school:contact' %}" class="border-2 border-white text-white px-8 py-4 rounded-full font-semibold hover:bg-white hover:text-primary-700 transition-all duration-300">
+                <i class="fas fa-phone mr-2"></i>Contact Us
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Events - Excellence Academy{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="gradient-bg pt-32 pb-20">
+    <div class="container mx-auto px-6 text-center text-white">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">School Events</h1>
+        <p class="text-xl text-white/90 max-w-2xl mx-auto">
+            Stay updated with our upcoming events, activities, and important dates.
+        </p>
+    </div>
+</section>
+
+<!-- Filters -->
+<section class="bg-white py-8 border-b sticky top-16 z-40">
+    <div class="container mx-auto px-6">
+        <form method="get" class="flex flex-wrap gap-4 items-center justify-center">
+            <select name="type" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                <option value="">All Types</option>
+                <option value="academic" {% if selected_type == "academic" %}selected{% endif %}>Academic</option>
+                <option value="sports" {% if selected_type == "sports" %}selected{% endif %}>Sports</option>
+                <option value="cultural" {% if selected_type == "cultural" %}selected{% endif %}>Cultural</option>
+                <option value="holiday" {% if selected_type == "holiday" %}selected{% endif %}>Holiday</option>
+                <option value="exam" {% if selected_type == "exam" %}selected{% endif %}>Examination</option>
+                <option value="meeting" {% if selected_type == "meeting" %}selected{% endif %}>Meeting</option>
+            </select>
+            <select name="time" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                <option value="upcoming" {% if selected_time == "upcoming" %}selected{% endif %}>Upcoming</option>
+                <option value="past" {% if selected_time == "past" %}selected{% endif %}>Past Events</option>
+                <option value="all" {% if selected_time == "all" %}selected{% endif %}>All Events</option>
+            </select>
+            <button type="submit" class="gradient-bg text-white px-6 py-2 rounded-lg font-semibold hover:shadow-lg transition-all duration-300">
+                <i class="fas fa-filter mr-2"></i>Filter
+            </button>
+            <a href="{% url 'school:events' %}" class="text-gray-600 hover:text-primary-600 font-medium">
+                <i class="fas fa-times mr-1"></i>Clear
+            </a>
+        </form>
+    </div>
+</section>
+
+<!-- Events List -->
+<section class="section-padding bg-gray-50">
+    <div class="container mx-auto px-6">
+        <div class="space-y-6">
+            {% for event in events %}
+            <div class="bg-white rounded-2xl overflow-hidden card-hover shadow-sm">
+                <div class="flex flex-col md:flex-row">
+                    <!-- Date Box -->
+                    <div class="md:w-48 gradient-bg p-6 flex flex-col items-center justify-center text-white">
+                        <span class="text-4xl font-bold">{{ event.start_date|date:"d" }}</span>
+                        <span class="text-lg uppercase">{{ event.start_date|date:"M" }}</span>
+                        <span class="text-sm opacity-80">{{ event.start_date|date:"Y" }}</span>
+                    </div>
+
+                    <!-- Event Details -->
+                    <div class="flex-1 p-6">
+
+                        <!-- ✅ IMAGE (shows only if uploaded) -->
+                        {% if event.image %}
+                        <img
+                            src="{{ event.image.url }}"
+                            alt="{{ event.title }}"
+                            class="w-full max-h-64 object-cover rounded-xl mb-4"
+                            loading="lazy"
+                        >
+                        {% endif %}
+
+                        <div class="flex flex-wrap items-center gap-3 mb-3">
+                            <span class="px-3 py-1 bg-primary-100 text-primary-700 rounded-full text-xs font-medium">
+                                {{ event.get_event_type_display }}
+                            </span>
+                            <span class="text-gray-500 text-sm">
+                                <i class="fas fa-clock mr-1"></i>{{ event.start_date|date:"g:i A" }}
+                            </span>
+                        </div>
+
+                        <h3 class="text-xl font-bold mb-2">{{ event.title }}</h3>
+                        <p class="text-gray-600 mb-4">{{ event.description|truncatewords:30 }}</p>
+
+                        {% if event.location %}
+                        <p class="text-gray-500 text-sm">
+                            <i class="fas fa-map-marker-alt mr-2 text-primary-600"></i>{{ event.location }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-12">
+                <div class="w-24 h-24 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-calendar-alt text-white text-4xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">No Events Found</h3>
+                <p class="text-gray-600 mb-6">No events match your current filters.</p>
+                <a href="{% url 'school:events' %}" class="gradient-bg text-white px-6 py-3 rounded-full font-semibold inline-flex items-center">
+                    View All Events
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

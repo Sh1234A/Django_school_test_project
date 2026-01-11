@@ -1,0 +1,213 @@
+<header>
+    <div class="header-left">
+        <button class="mobile-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <h2>{% block page_title %}Dashboard{% endblock %}</h2>
+        <p>{% block page_subtitle %}Welcome back, {{ request.user.username }}. Here's what's happening today.{% endblock %}</p>
+    </div>
+    <div class="header-right">
+        <div class="global-search">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="globalSearchInput" placeholder="Search students, teachers, courses..." autocomplete="off">
+            </div>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="user-info">
+            <div class="user-avatar">{{ request.user.username|slice:":2"|upper }}</div>
+            <div>
+                <div style="font-weight: 600; font-size: 14px;">{{ request.user.username }}</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">Administrator</div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<style>
+.global-search {
+    position: relative;
+}
+
+.search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--dark-secondary);
+    border: 1px solid var(--dark-accent);
+    border-radius: var(--border-radius);
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+    margin-top: 5px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.search-results.active {
+    display: block;
+}
+
+.search-category {
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--dark-accent);
+}
+
+.search-category-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.search-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    color: var(--text-primary);
+}
+
+.search-item:hover {
+    background-color: rgba(59, 130, 246, 0.15);
+}
+
+.search-item-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    font-size: 14px;
+}
+
+.search-item-icon.student { background: rgba(59, 130, 246, 0.2); color: var(--cool-blue); }
+.search-item-icon.teacher { background: rgba(139, 92, 246, 0.2); color: var(--cool-purple); }
+.search-item-icon.course { background: rgba(6, 182, 212, 0.2); color: var(--cool-cyan); }
+.search-item-icon.department { background: rgba(16, 185, 129, 0.2); color: var(--cool-green); }
+.search-item-icon.announcement { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+.search-item-icon.event { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+.search-item-icon.message { background: rgba(59, 130, 246, 0.2); color: var(--cool-blue); }
+
+.search-item-info {
+    flex: 1;
+}
+
+.search-item-title {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.search-item-subtitle {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.search-no-results {
+    padding: 20px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.search-loading {
+    padding: 20px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('globalSearchInput');
+    const searchResults = document.getElementById('searchResults');
+    let searchTimeout;
+
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.trim();
+        
+        if (query.length < 2) {
+            searchResults.classList.remove('active');
+            return;
+        }
+        
+        searchTimeout = setTimeout(() => {
+            performSearch(query);
+        }, 300);
+    });
+
+    searchInput.addEventListener('focus', function() {
+        if (this.value.trim().length >= 2) {
+            searchResults.classList.add('active');
+        }
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.global-search')) {
+            searchResults.classList.remove('active');
+        }
+    });
+
+    async function performSearch(query) {
+        searchResults.innerHTML = '<div class="search-loading"><i class="fas fa-spinner fa-spin"></i> Searching...</div>';
+        searchResults.classList.add('active');
+        
+        try {
+            const response = await fetch(`/dashboard/search/?q=${encodeURIComponent(query)}`);
+            const data = await response.json();
+            displayResults(data);
+        } catch (error) {
+            searchResults.innerHTML = '<div class="search-no-results">Error performing search</div>';
+        }
+    }
+
+    function displayResults(data) {
+        if (!data.results || Object.keys(data.results).length === 0) {
+            searchResults.innerHTML = '<div class="search-no-results">No results found</div>';
+            return;
+        }
+
+        let html = '';
+        
+        const categories = {
+            'students': { title: 'Students', icon: 'fa-user-graduate', class: 'student' },
+            'teachers': { title: 'Teachers', icon: 'fa-chalkboard-teacher', class: 'teacher' },
+            'courses': { title: 'Courses', icon: 'fa-book', class: 'course' },
+            'departments': { title: 'Departments', icon: 'fa-building', class: 'department' },
+            'announcements': { title: 'Announcements', icon: 'fa-bullhorn', class: 'announcement' },
+            'events': { title: 'Events', icon: 'fa-calendar', class: 'event' },
+            'messages': { title: 'Messages', icon: 'fa-envelope', class: 'message' }
+        };
+
+        for (const [key, items] of Object.entries(data.results)) {
+            if (items.length > 0) {
+                const cat = categories[key] || { title: key, icon: 'fa-circle', class: 'default' };
+                html += `<div class="search-category">
+                    <div class="search-category-title">${cat.title}</div>`;
+                
+                for (const item of items) {
+                    html += `<a href="${item.url}" class="search-item">
+                        <div class="search-item-icon ${cat.class}">
+                            <i class="fas ${cat.icon}"></i>
+                        </div>
+                        <div class="search-item-info">
+                            <div class="search-item-title">${item.title}</div>
+                            <div class="search-item-subtitle">${item.subtitle || ''}</div>
+                        </div>
+                    </a>`;
+                }
+                
+                html += '</div>';
+            }
+        }
+
+        searchResults.innerHTML = html || '<div class="search-no-results">No results found</div>';
+    }
+});
+</script>

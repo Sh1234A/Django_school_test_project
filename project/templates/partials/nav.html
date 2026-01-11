@@ -1,0 +1,60 @@
+<nav class="fixed w-full glass-effect z-50 transition-all duration-300">
+    <div class="container mx-auto px-6 py-4">
+        <div class="flex justify-between items-center">
+            <!-- Logo -->
+            <a href="{% url 'school:home' %}" class="flex items-center space-x-3">
+                <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-white text-xl"></i>
+                </div>
+                <span class="text-2xl font-bold gradient-text">Excellence Academy</span>
+            </a>
+            
+            <!-- Desktop Navigation -->
+            <div class="hidden lg:flex items-center space-x-8">
+                <a href="{% url 'school:home' %}" class="nav-link font-medium text-gray-700 hover:text-primary-600">Home</a>
+                <a href="{% url 'school:about' %}" class="nav-link font-medium text-gray-700 hover:text-primary-600">About</a>
+                <a href="{% url 'school:courses' %}" class="nav-link font-medium text-gray-700 hover:text-primary-600">Courses</a>
+                <a href="{% url 'school:teachers' %}" class="nav-link font-medium text-gray-700 hover:text-primary-600">Teachers</a>
+                <a href="{% url 'school:events' %}" class="nav-link font-medium text-gray-700 hover:text-primary-600">Events</a>
+                <a href="{% url 'school:announcements' %}" class="nav-link font-medium text-gray-700 hover:text-primary-600">News</a>
+                <a href="{% url 'school:contact' %}" class="nav-link font-medium text-gray-700 hover:text-primary-600">Contact</a>
+            </div>
+            
+            <!-- CTA Button -->
+            <div class="hidden lg:flex items-center space-x-4">
+                <a href="/dashboard/" class="text-gray-600 hover:text-primary-600 font-medium">
+                    <i class="fas fa-sign-in-alt mr-1"></i> Login
+                </a>
+                <a href="{% url 'school:contact' %}" class="gradient-bg text-white px-6 py-2.5 rounded-full font-semibold hover:shadow-lg hover:shadow-primary-500/30 transition-all duration-300">
+                    Apply Now
+                </a>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="lg:hidden text-gray-700 focus:outline-none">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden mt-4 pb-4">
+            <div class="flex flex-col space-y-4">
+                <a href="{% url 'school:home' %}" class="font-medium text-gray-700 hover:text-primary-600 py-2">Home</a>
+                <a href="{% url 'school:about' %}" class="font-medium text-gray-700 hover:text-primary-600 py-2">About</a>
+                <a href="{% url 'school:courses' %}" class="font-medium text-gray-700 hover:text-primary-600 py-2">Courses</a>
+                <a href="{% url 'school:teachers' %}" class="font-medium text-gray-700 hover:text-primary-600 py-2">Teachers</a>
+                <a href="{% url 'school:events' %}" class="font-medium text-gray-700 hover:text-primary-600 py-2">Events</a>
+                <a href="{% url 'school:announcements' %}" class="font-medium text-gray-700 hover:text-primary-600 py-2">News</a>
+                <a href="{% url 'school:contact' %}" class="font-medium text-gray-700 hover:text-primary-600 py-2">Contact</a>
+                <div class="pt-4 border-t border-gray-200">
+                    <a href="/dashboard/" class="block text-gray-600 hover:text-primary-600 font-medium py-2">
+                        <i class="fas fa-sign-in-alt mr-1"></i> Login
+                    </a>
+                    <a href="{% url 'school:contact' %}" class="block gradient-bg text-white px-6 py-3 rounded-full font-semibold text-center mt-2">
+                        Apply Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>

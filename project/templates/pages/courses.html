@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses - Excellence Academy{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="gradient-bg pt-32 pb-20">
+    <div class="container mx-auto px-6 text-center text-white">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">Our Courses</h1>
+        <p class="text-xl text-white/90 max-w-2xl mx-auto">
+            Explore our comprehensive range of courses designed to prepare you for success.
+        </p>
+    </div>
+</section>
+
+<!-- Filters -->
+<section class="bg-white py-8 border-b sticky top-16 z-40">
+    <div class="container mx-auto px-6">
+        <form method="get" class="flex flex-wrap gap-4 items-center justify-center">
+            <select name="department" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="level" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                <option value="">All Levels</option>
+                <option value="beginner" {% if selected_level == "beginner" %}selected{% endif %}>Beginner</option>
+                <option value="intermediate" {% if selected_level == "intermediate" %}selected{% endif %}>Intermediate</option>
+                <option value="advanced" {% if selected_level == "advanced" %}selected{% endif %}>Advanced</option>
+            </select>
+            <button type="submit" class="gradient-bg text-white px-6 py-2 rounded-lg font-semibold hover:shadow-lg transition-all duration-300">
+                <i class="fas fa-filter mr-2"></i>Filter
+            </button>
+            <a href="{% url 'school:courses' %}" class="text-gray-600 hover:text-primary-600 font-medium">
+                <i class="fas fa-times mr-1"></i>Clear
+            </a>
+        </form>
+    </div>
+</section>
+
+<!-- Courses Grid -->
+<section class="section-padding bg-gray-50">
+    <div class="container mx-auto px-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for course in courses %}
+            <div class="bg-white rounded-2xl overflow-hidden card-hover shadow-sm">
+                <div class="h-48 gradient-bg flex items-center justify-center relative">
+                    {% if course.image %}
+                    <img src="{{ course.image.url }}" alt="{{ course.name }}" class="w-full h-full object-cover">
+                    {% else %}
+                    <i class="fas fa-book-reader text-white text-5xl"></i>
+                    {% endif %}
+                    <span class="absolute top-4 right-4 px-3 py-1 bg-white/90 text-primary-700 rounded-full text-xs font-medium">
+                        {{ course.code }}
+                    </span>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="px-3 py-1 bg-primary-100 text-primary-700 rounded-full text-xs font-medium">
+                            {{ course.get_level_display }}
+                        </span>
+                        <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">
+                            {{ course.credits }} Credits
+                        </span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">{{ course.name }}</h3>
+                    <p class="text-gray-600 text-sm mb-4">{{ course.description|truncatewords:20 }}</p>
+                    <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                        <span><i class="fas fa-clock mr-1"></i>{{ course.duration }}</span>
+                        <span><i class="fas fa-building mr-1"></i>{{ course.department.name }}</span>
+                    </div>
+                    {% if course.teacher %}
+                    <div class="flex items-center border-t pt-4">
+                        {% if course.teacher.photo %}
+                        <img src="{{ course.teacher.photo.url }}" alt="{{ course.teacher.full_name }}" class="w-10 h-10 rounded-full object-cover">
+                        {% else %}
+                        <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white text-sm font-bold">
+                            {{ course.teacher.first_name.0 }}{{ course.teacher.last_name.0 }}
+                        </div>
+                        {% endif %}
+                        <div class="ml-3">
+                            <p class="text-sm font-medium">{{ course.teacher.full_name }}</p>
+                            <p class="text-xs text-gray-500">Instructor</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full text-center py-12">
+                <div class="w-24 h-24 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-book text-white text-4xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">No Courses Found</h3>
+                <p class="text-gray-600 mb-6">No courses match your current filters. Try adjusting your search criteria.</p>
+                <a href="{% url 'school:courses' %}" class="gradient-bg text-white px-6 py-3 rounded-full font-semibold inline-flex items-center">
+                    View All Courses
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

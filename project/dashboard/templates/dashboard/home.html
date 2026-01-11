@@ -1,0 +1,352 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="stats-container">
+    <div class="stat-card blue">
+        <div class="stat-card-header">
+            <h3>Total Students</h3>
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="value">{{ total_students }}</div>
+        <div class="change positive">
+            <i class="fas fa-arrow-up"></i> Active learners
+        </div>
+    </div>
+    <div class="stat-card purple">
+        <div class="stat-card-header">
+            <h3>Total Teachers</h3>
+            <i class="fas fa-chalkboard-teacher"></i>
+        </div>
+        <div class="value">{{ total_teachers }}</div>
+        <div class="change positive">
+            <i class="fas fa-arrow-up"></i> Faculty members
+        </div>
+    </div>
+    <div class="stat-card cyan">
+        <div class="stat-card-header">
+            <h3>Total Courses</h3>
+            <i class="fas fa-book"></i>
+        </div>
+        <div class="value">{{ total_courses }}</div>
+        <div class="change positive">
+            <i class="fas fa-arrow-up"></i> Across {{ total_departments }} departments
+        </div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-card-header">
+            <h3>Unread Messages</h3>
+            <i class="fas fa-envelope"></i>
+        </div>
+        <div class="value">{{ unread_messages }}</div>
+        <div class="change {% if unread_messages > 0 %}negative{% else %}positive{% endif %}">
+            <i class="fas fa-{% if unread_messages > 0 %}exclamation-circle{% else %}check-circle{% endif %}"></i> 
+            {% if unread_messages > 0 %}Needs attention{% else %}All caught up{% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Chart -->
+<div class="chart-section">
+    <div class="table-card">
+        <div class="table-header">
+            <h3>Growth History</h3>
+            <div class="chart-legend">
+                <span class="legend-item"><span class="legend-color students"></span> Students</span>
+                <span class="legend-item"><span class="legend-color teachers"></span> Teachers</span>
+                <span class="legend-item"><span class="legend-color courses"></span> Courses</span>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="growthChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Tables Grid -->
+<div class="tables-grid">
+    <!-- Recent Students -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3>Recent Students</h3>
+            <a href="{% url 'dashboard:dashboard_student_list' %}">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in recent_students %}
+                <tr>
+                    <td>{{ student.student_id }}</td>
+                    <td>{{ student.first_name }} {{ student.last_name }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>
+                        <span class="status {% if student.is_active %}active{% else %}inactive{% endif %}">
+                            {% if student.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-secondary);">No students found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Recent Messages -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3>Recent Messages</h3>
+            <a href="{% url 'dashboard:dashboard_contactmessage_list' %}">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for message in recent_messages %}
+                <tr>
+                    <td>{{ message.name }}</td>
+                    <td>{{ message.subject|truncatechars:20 }}</td>
+                    <td>
+                        <span class="status {% if message.is_read %}active{% else %}pending{% endif %}">
+                            {% if message.is_read %}Read{% else %}Unread{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ message.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-secondary);">No messages found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Upcoming Events -->
+<div class="table-card" style="margin-top: 25px;">
+    <div class="table-header">
+        <h3>Upcoming Events</h3>
+        <a href="{% url 'dashboard:dashboard_event_list' %}">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in upcoming_events %}
+            <tr>
+                <td>{{ event.title }}</td>
+                <td>{{ event.event_type }}</td>
+                <td>{{ event.location|default:"-" }}</td>
+                <td>{{ event.start_date|date:"M d, Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-secondary);">No upcoming events</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.chart-section {
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+    padding: 20px;
+}
+
+.chart-legend {
+    display: flex;
+    gap: 20px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.legend-color.students {
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+}
+
+.legend-color.teachers {
+    background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+}
+
+.legend-color.courses {
+    background: linear-gradient(135deg, #10b981, #34d399);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    
+    const labels = {{ chart_labels|safe }};
+    const studentData = {{ student_data|safe }};
+    const teacherData = {{ teacher_data|safe }};
+    const courseData = {{ course_data|safe }};
+    
+    // Create gradients
+    const studentGradient = ctx.createLinearGradient(0, 0, 0, 300);
+    studentGradient.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
+    studentGradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+    
+    const teacherGradient = ctx.createLinearGradient(0, 0, 0, 300);
+    teacherGradient.addColorStop(0, 'rgba(139, 92, 246, 0.4)');
+    teacherGradient.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+    
+    const courseGradient = ctx.createLinearGradient(0, 0, 0, 300);
+    courseGradient.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
+    courseGradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Students',
+                    data: studentData,
+                    borderColor: '#3b82f6',
+                    backgroundColor: studentGradient,
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#1e293b',
+                    pointBorderWidth: 2,
+                    pointHoverRadius: 6
+                },
+                {
+                    label: 'Teachers',
+                    data: teacherData,
+                    borderColor: '#8b5cf6',
+                    backgroundColor: teacherGradient,
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#8b5cf6',
+                    pointBorderColor: '#1e293b',
+                    pointBorderWidth: 2,
+                    pointHoverRadius: 6
+                },
+                {
+                    label: 'Courses',
+                    data: courseData,
+                    borderColor: '#10b981',
+                    backgroundColor: courseGradient,
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#10b981',
+                    pointBorderColor: '#1e293b',
+                    pointBorderWidth: 2,
+                    pointHoverRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleColor: '#f1f5f9',
+                    bodyColor: '#94a3b8',
+                    borderColor: '#334155',
+                    borderWidth: 1,
+                    padding: 12,
+                    displayColors: true,
+                    callbacks: {
+                        title: function(context) {
+                            return context[0].label;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        color: 'rgba(148, 163, 184, 0.1)',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        color: '#64748b',
+                        font: {
+                            size: 11
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(148, 163, 184, 0.1)',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        color: '#64748b',
+                        font: {
+                            size: 11
+                        },
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'dashboard/base.html' %}
+{% load dashboard_tags %}
+
+{% block title %}{{ page_title|default:model_name_plural }}{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>{{ page_title|default:model_name_plural }}</h1>
+        <p>{{ page_description|default:"Manage your data" }}</p>
+    </div>
+    <a href="{% url add_url_name %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add {{ model_name }}
+    </a>
+</div>
+
+<!-- Search Box -->
+<form method="get" class="search-box">
+    <input type="text" name="search" value="{{ search_query }}" placeholder="{{ search_placeholder|default:'Search...' }}">
+    <button type="submit" class="btn btn-primary">
+        <i class="fas fa-search"></i> Search
+    </button>
+    {% if search_query %}
+    <a href="{% url list_url_name %}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+</form>
+
+<!-- Table -->
+<div class="table-card">
+    <div class="table-header">
+        <h3>{{ model_name_plural }} List</h3>
+        <span style="color: var(--text-secondary); font-size: 13px;">
+            Showing {{ items|length }} of {{ total_items }} {{ model_name_plural|lower }}
+        </span>
+    </div>
+    
+    {% if items %}
+    <table>
+        <thead>
+            <tr>
+                {% for col in table_columns %}
+                <th>{{ col.label }}</th>
+                {% endfor %}
+                <th style="text-align: right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                {% for col in table_columns %}
+                <td>
+                    {% with field_name=col.field %}
+                        {% if col.type == 'boolean' %}
+                            {% with value=item|get_attr:field_name %}
+                                {% if value %}
+                                    <span class="status active">Yes</span>
+                                {% else %}
+                                    <span class="status inactive">No</span>
+                                {% endif %}
+                            {% endwith %}
+                        {% elif col.type == 'image' %}
+                            {% with value=item|get_attr:field_name %}
+                                {% if value %}
+                                    <img src="{{ value.url }}" alt="" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;">
+                                {% else %}
+                                    <span style="color: var(--text-secondary);">-</span>
+                                {% endif %}
+                            {% endwith %}
+                        {% elif col.type == 'datetime' %}
+                            {% with value=item|get_attr:field_name %}
+                                {{ value|date:"M d, Y H:i" }}
+                            {% endwith %}
+                        {% elif col.type == 'date' %}
+                            {% with value=item|get_attr:field_name %}
+                                {{ value|date:"M d, Y" }}
+                            {% endwith %}
+                        {% else %}
+                            {{ item|get_attr:field_name }}
+                        {% endif %}
+                    {% endwith %}
+                </td>
+                {% endfor %}
+                <td style="text-align: right;">
+                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                        <a href="{% url edit_url_name item.pk %}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url delete_url_name item.pk %}" class="btn btn-danger btn-sm">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <!-- Pagination -->
+    {% if items.has_other_pages %}
+    <div class="pagination" style="padding: 20px;">
+        {% if items.has_previous %}
+        <a href="?page={{ items.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">
+            <i class="fas fa-chevron-left"></i> Previous
+        </a>
+        {% endif %}
+        
+        <span style="padding: 8px 14px; color: var(--text-secondary);">
+            Page {{ items.number }} of {{ items.paginator.num_pages }}
+        </span>
+        
+        {% if items.has_next %}
+        <a href="?page={{ items.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">
+            Next <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <!-- Empty State -->
+    <div style="padding: 60px 20px; text-align: center;">
+        <div style="width: 80px; height: 80px; margin: 0 auto 20px; background-color: var(--dark-accent); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-inbox" style="font-size: 32px; color: var(--text-secondary);"></i>
+        </div>
+        <h3 style="font-size: 18px; margin-bottom: 10px;">No {{ model_name_plural }} Found</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 25px;">{{ empty_message }}</p>
+        <a href="{% url add_url_name %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add {{ model_name }}
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

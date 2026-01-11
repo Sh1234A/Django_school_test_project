@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Announcements - Excellence Academy{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="gradient-bg pt-32 pb-20">
+    <div class="container mx-auto px-6 text-center text-white">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">Announcements</h1>
+        <p class="text-xl text-white/90 max-w-2xl mx-auto">
+            Stay informed with the latest news and updates from Excellence Academy.
+        </p>
+    </div>
+</section>
+
+<!-- Filters -->
+<section class="bg-white py-8 border-b sticky top-16 z-40">
+    <div class="container mx-auto px-6">
+        <form method="get" class="flex flex-wrap gap-4 items-center justify-center">
+            <select name="priority" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                <option value="">All Priorities</option>
+                <option value="urgent" {% if selected_priority == "urgent" %}selected{% endif %}>Urgent</option>
+                <option value="high" {% if selected_priority == "high" %}selected{% endif %}>High</option>
+                <option value="medium" {% if selected_priority == "medium" %}selected{% endif %}>Medium</option>
+                <option value="low" {% if selected_priority == "low" %}selected{% endif %}>Low</option>
+            </select>
+            <button type="submit" class="gradient-bg text-white px-6 py-2 rounded-lg font-semibold hover:shadow-lg transition-all duration-300">
+                <i class="fas fa-filter mr-2"></i>Filter
+            </button>
+            <a href="{% url 'school:announcements' %}" class="text-gray-600 hover:text-primary-600 font-medium">
+                <i class="fas fa-times mr-1"></i>Clear
+            </a>
+        </form>
+    </div>
+</section>
+
+<!-- Announcements List -->
+<section class="section-padding bg-gray-50">
+    <div class="container mx-auto px-6">
+        <div class="max-w-4xl mx-auto space-y-6">
+            {% for announcement in announcements %}
+            <div class="bg-white rounded-2xl overflow-hidden card-hover shadow-sm">
+                <div class="p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-lg {% if announcement.priority == 'urgent' %}bg-red-100 text-red-600{% elif announcement.priority == 'high' %}bg-orange-100 text-orange-600{% elif announcement.priority == 'medium' %}bg-primary-100 text-primary-600{% else %}bg-gray-100 text-gray-600{% endif %} flex items-center justify-center">
+                                <i class="fas {% if announcement.priority == 'urgent' %}fa-exclamation-circle{% else %}fa-bullhorn{% endif %} text-xl"></i>
+                            </div>
+                            <div>
+                                <span class="px-3 py-1 {% if announcement.priority == 'urgent' %}bg-red-100 text-red-700{% elif announcement.priority == 'high' %}bg-orange-100 text-orange-700{% elif announcement.priority == 'medium' %}bg-primary-100 text-primary-700{% else %}bg-gray-100 text-gray-700{% endif %} rounded-full text-xs font-medium">
+                                    {{ announcement.get_priority_display }}
+                                </span>
+                            </div>
+                        </div>
+                        <span class="text-gray-500 text-sm">{{ announcement.publish_date|date:"M d, Y" }}</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">{{ announcement.title }}</h3>
+                    <p class="text-gray-600 mb-4">{{ announcement.content }}</p>
+                    <div class="flex items-center text-sm text-gray-500">
+                        <i class="fas fa-user mr-2"></i>
+                        <span>Posted by {{ announcement.author }}</span>
+                    </div>
+                </div>
+                {% if announcement.image %}
+                <img src="{{ announcement.image.url }}" alt="{{ announcement.title }}" class="w-full h-48 object-cover">
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="text-center py-12">
+                <div class="w-24 h-24 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-bullhorn text-white text-4xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">No Announcements</h3>
+                <p class="text-gray-600 mb-6">There are no announcements at this time.</p>
+                <a href="{% url 'school:home' %}" class="gradient-bg text-white px-6 py-3 rounded-full font-semibold inline-flex items-center">
+                    Back to Home
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
