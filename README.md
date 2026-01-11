@@ -1,0 +1,1 @@
+# Django_school_test_project
